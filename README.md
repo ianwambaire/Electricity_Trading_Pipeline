@@ -212,6 +212,8 @@ The [project repository](https://github.com/ianwambaire/Electricity_Trading_Pipe
 
 [CI run 30](https://github.com/ianwambaire/Electricity_Trading_Pipeline/actions/runs/51930609853) passed the Python, API and orchestration jobs but failed the frontend dependency audit. The subsequent lockfile update passed the local frontend tests, lint, production build and audit with zero reported vulnerabilities.
 
+**All four jobs passed in [GitHub Actions run 31](https://github.com/ianwambaire/Electricity_Trading_Pipeline/actions/runs/51931062724)** for commit `7d568ee` on `main`. The Python 3.14 release gate, isolated API runtime and security checks, production orchestration import checks, and React tests and production build all passed. The frontend job also passed `npm audit --audit-level=high`.
+
 ## Deployment and reproducibility
 
 PowerFlow was deployed at [powerflowenergy.dev](https://powerflowenergy.dev). The AWS server is stopped. The [dashboard walkthrough](#dashboard-walkthrough) is available offline. The repository includes EC2/Nginx deployment configuration, separate API and orchestration dependencies, and backup and recovery procedures.

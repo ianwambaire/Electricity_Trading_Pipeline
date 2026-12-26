@@ -215,18 +215,35 @@ npm run lint
 npm run build
 ```
 
-Tests cover data and forecast contracts, freshness handling, API behavior, authorization, and interface behavior. The [CI workflow](.github/workflows/ci.yml) defines checks for pushes and pull requests to `main`, including isolated runtime checks and protected model hashes. CI configuration alone does not establish that a particular deployment passed; inspect the relevant workflow run and release evidence.
+## Continuous integration and release checks
+
+The [project repository](https://github.com/ianwambaire/Electricity_Trading_Pipeline) uses `main` as its release source. [GitHub Actions](.github/workflows/ci.yml) checks pushes to `main` and pull requests targeting it. The [run history](https://github.com/ianwambaire/Electricity_Trading_Pipeline/actions) ties each result to a commit.
+
+- **Python release gate** verifies model files against recorded SHA-256 hashes, runs the release tests and checks production imports. This catches accidental changes to the trained models.
+- **Isolated environments** check the API and orchestration dependencies separately so missing runtime dependencies surface before deployment.
+- **Frontend checks** cover React tests, the production build and a dependency audit.
+- **Historical verification** runs on demand through a [separate workflow](.github/workflows/historical-verification.yml). Reproducing the full suite requires archived evidence and fixtures outside the public checkout.
+
+In [CI run 29](https://github.com/ianwambaire/Electricity_Trading_Pipeline/actions/runs/51929423171) for the [dashboard walkthrough commit](https://github.com/ianwambaire/Electricity_Trading_Pipeline/commit/dc3267ee275409b9dfa4dcd5ae39767fdd0305f9), the Python, API and orchestration jobs passed. The frontend job failed at `npm audit --audit-level=high`, so the overall run failed.
 
 ## Deployment and reproducibility
 
-PowerFlow was deployed at [powerflowenergy.dev](https://powerflowenergy.dev). The hosted demo may be offline. The repository includes EC2/Nginx deployment configuration, separate API and orchestration dependencies, and backup and recovery procedures.
+PowerFlow was deployed at [powerflowenergy.dev](https://powerflowenergy.dev). The AWS server is stopped. The [dashboard walkthrough](#dashboard-walkthrough) is available offline. The repository includes EC2/Nginx deployment configuration, separate API and orchestration dependencies, and backup and recovery procedures.
 
 - [API deployment](docs/api_ec2_deployment.md): installation, service configuration, HTTPS routing, validation, and rollback.
 - [Production recovery](docs/production_recovery_runbook.md): backups, restoration, and presentation evidence.
 - [API authentication](docs/api_authentication.md): identity settings and server-side access rules.
 - [Technical reference](docs/technical_reference.md): extended pipeline, storage, model-development, and operational commands retained from the previous README.
 
-Use `main` as the final release source and record the deployed commit or release tag with the submitted evidence. This README does not assert a currently deployed Git commit. Model manifests provide a separate record of model identity, feature order, dataset metadata, and evaluation. The research, API, and orchestration dependency files support their respective environments; consult the deployment guide before installing production services.
+### Release preparation and delivery
+
+The [release preparation guide](deploy/preflight/LOCAL-RELEASE.md) describes how to validate the React build, public settings and API dependencies before packaging. The tool defaults to a dry run. Deployment requires a separate operator step. The repository includes scripts for [staging activation](deploy/staging/activate-staging.sh) and [rollback](deploy/staging/rollback-staging.sh).
+
+The [production publisher](deploy/production-publication/README.md) checks forecast inputs and run records before publishing snapshots for the read-only API. It verifies all 24 target hours and tracks forecast expiry independently of pipeline success. This explains how the dashboard can show a successful historical run alongside an expired forecast.
+
+### Version evidence
+
+The [October stable tag](https://github.com/ianwambaire/Electricity_Trading_Pipeline/tree/powerflow-stable-2026-10) identifies the historical baseline at `f3e7b60`. The exact commit deployed for the December screenshots remains unverified. The [one-hour model manifest](artifacts/models/final_model_release_manifest.json) and [24-hour model manifest](artifacts/models/releases/next24h/next24h_release_manifest.json) record the model releases used for offline evaluation.
 
 ## Repository layout
 
@@ -257,7 +274,7 @@ Future work should evaluate extreme-price performance, wider weather coverage, a
 
 ## Access and licence
 
-The hosted workspace uses configured account access; no shared credentials are published here. Reviewers need repository access, an authorized application account where required, and approved data/model artifacts to reproduce the full system. No repository-wide licence file is currently included; reuse permissions should be clarified with the author. Upstream data remains subject to its providers' terms.
+The walkthrough is available without credentials. Reproducing the full system requires approved data and model artifacts and an authorized account for protected features. No repository-wide licence file is currently included; reuse permissions should be clarified with the author. Upstream data remains subject to its providers' terms.
 
 ## Author Oversight and Use of AI-Assisted Tools
 

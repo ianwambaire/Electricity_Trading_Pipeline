@@ -1,10 +1,36 @@
-[Open the deployed PowerFlow application](https://powerflowenergy.dev)
-
 # PowerFlow: Electricity Market Analytics and Price Forecasting
 
 PowerFlow brings electricity-market data, weather, price forecasts, and operational monitoring into one application. It focuses on the **Germany-Luxembourg bidding zone (DE_LU)** and helps analysts explore market conditions, inspect unusual events, and assess forecast reliability.
 
 The project combines a reproducible Python data pipeline with machine-learning models, a read-only FastAPI service, and a React dashboard. A Streamlit dashboard is also retained. Prices are expressed in **EUR/MWh**, and pipeline timestamps use **UTC**.
+
+## Dashboard walkthrough
+
+These screenshots from the AWS deployment on 26 December 2026 are stored in this repository. You can review them offline without an account. The dashboard displays East Africa Time (EAT).
+
+### Market overview
+
+The Germany–Luxembourg market history spans January 2019 to November 2026. The dashboard reports **69,121 hourly observations**, **167 missing hours** and **692 flagged anomalies**. Analysts can filter the history by date.
+
+![Executive Overview showing historical price, mean load, observation count, anomalies and coverage](docs/screenshots/overview.png)
+
+### Next-day price forecast
+
+The primary forecast had expired when this screenshot was taken. PowerFlow labeled the **seasonal fallback** and showed that its price inputs were 1.5 hours old. All 24 forecast hours were still ahead, and analysts could export them as a CSV.
+
+![Forecast Intelligence showing the seasonal fallback, input age and hourly prices in EUR/MWh](docs/screenshots/forecast.png)
+
+### Explore the dashboard
+
+Select a screen to open the full screenshot.
+
+| Screen | What to look for |
+|---|---|
+| [Market Intelligence](docs/screenshots/market.png) | Compare price, demand, wind output and renewable generation over the same five days. |
+| [Anomaly Detection](docs/screenshots/anomalies.png) | The chart retains price extremes when sampling the history and plots all 692 anomaly markers independently. |
+| [Model Insights](docs/screenshots/models.png) | The production gradient boosting model predicts 24 hourly prices. The linear regression baseline predicts one hour and uses a different evaluation period. |
+| [Pipeline Operations](docs/screenshots/operations.png) | The November run and S3 sync succeeded. The latest 20 checks included 18 passes and two warnings. The primary forecast had expired. |
+| [Sign-in](docs/screenshots/mfa.png) | The authenticator app prompt shows the second verification step for the analyst account. |
 
 ## Problem and purpose
 
@@ -193,7 +219,7 @@ Tests cover data and forecast contracts, freshness handling, API behavior, autho
 
 ## Deployment and reproducibility
 
-The application URL is [powerflowenergy.dev](https://powerflowenergy.dev). The repository includes EC2/Nginx deployment configuration, separate API and orchestration dependencies, and backup and recovery procedures.
+PowerFlow was deployed at [powerflowenergy.dev](https://powerflowenergy.dev). The hosted demo may be offline. The repository includes EC2/Nginx deployment configuration, separate API and orchestration dependencies, and backup and recovery procedures.
 
 - [API deployment](docs/api_ec2_deployment.md): installation, service configuration, HTTPS routing, validation, and rollback.
 - [Production recovery](docs/production_recovery_runbook.md): backups, restoration, and presentation evidence.

@@ -63,25 +63,11 @@ The system supports market research and decision support. Trade execution, autom
 
 Availability depends on configured access and the reports present in the deployment. Missing or stale inputs are identified explicitly; a retained forecast is not evidence of a fresh forecast.
 
-## How it works
+## System architecture
 
-```text
-ENTSO-E: DE_LU prices, load, generation     Open-Meteo: Berlin weather
-                       \                    /
-                            Raw data
-                               |
-                  Silver: cleaned hourly observations
-                               |
-                  Gold: features and next-hour target
-                               |
-              Frozen models and forecasting reports
-                               |
-                FastAPI -> React dashboard
-                       -> Streamlit dashboard
+[![PowerFlow architecture from ENTSO-E and Open-Meteo through Prefect, S3, validation, feature engineering and forecasting to FastAPI and React](docs/architecture.png)](docs/architecture.png)
 
-       Prefect: orchestration | SQLite: operational history
-                   Amazon S3: durable storage
-```
+Prefect collects market and weather data. The pipeline stores raw observations, cleaned hourly records and model features in S3 in the hosted configuration. FastAPI serves forecasts and analytics to the React dashboard. The local pipeline uses filesystem storage by default.
 
 1. **Ingest:** Retrieve historical data or append newly published observations using a separate timestamp watermark for each source.
 2. **Clean and validate:** Align observations in UTC, check duplicates and hourly continuity, and build the Silver dataset. Complete sets of four quarter-hour prices are averaged into hourly prices after the October 2025 market transition.
@@ -224,7 +210,7 @@ The [project repository](https://github.com/ianwambaire/Electricity_Trading_Pipe
 - **Frontend checks** cover React tests, the production build and a dependency audit.
 - **Historical verification** runs on demand through a [separate workflow](.github/workflows/historical-verification.yml). Reproducing the full suite requires archived evidence and fixtures outside the public checkout.
 
-In [CI run 29](https://github.com/ianwambaire/Electricity_Trading_Pipeline/actions/runs/51929423171) for the [dashboard walkthrough commit](https://github.com/ianwambaire/Electricity_Trading_Pipeline/commit/dc3267ee275409b9dfa4dcd5ae39767fdd0305f9), the Python, API and orchestration jobs passed. The frontend job failed at `npm audit --audit-level=high`, so the overall run failed.
+[CI run 30](https://github.com/ianwambaire/Electricity_Trading_Pipeline/actions/runs/51930609853) passed the Python, API and orchestration jobs but failed the frontend dependency audit. The subsequent lockfile update passed the local frontend tests, lint, production build and audit with zero reported vulnerabilities.
 
 ## Deployment and reproducibility
 
